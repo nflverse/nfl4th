@@ -57,7 +57,7 @@ pak::pak("nflverse/nfl4th")
 * **Overtime** decisions follow the overtime rules of the game (sudden death, modified sudden death, or both teams getting the ball) using nflfastR's overtime win probability model
 * **How sure is a recommendation?** `add_4th_probs(bootstrap = TRUE)` also values every play under 200 versions of the win probability and go for it models, each refit on a resampled history of games, and reports how often the call holds and an 80% interval for the gain from going for it
 
-[How nfl4th makes 4th down recommendations](https://www.nfl4th.com/articles/articles/how-nfl4th-works.html) explains each of these in detail.
+[How nfl4th makes 4th down recommendations](https://www.nfl4th.com/articles/articles/how-nfl4th-works.html) explains each of these in detail. It also checks the whole calculation out of sample: how often teams that went for it or kicked actually won, against what nfl4th predicted.
 
 ## Current limitations
 

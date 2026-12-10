@@ -76,7 +76,9 @@ pak::pak("nflverse/nfl4th")
 
 [How nfl4th makes 4th down
 recommendations](https://www.nfl4th.com/articles/articles/how-nfl4th-works.html)
-explains each of these in detail.
+explains each of these in detail. It also checks the whole calculation
+out of sample: how often teams that went for it or kicked actually won,
+against what nfl4th predicted.
 
 ## Current limitations
 
