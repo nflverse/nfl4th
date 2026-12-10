@@ -123,8 +123,8 @@ plays <- purrr::map(seasons, \(s) readRDS(season_file(s))) |>
     ),
     distance = cut(
       ydstogo,
-      breaks = c(0, 2, 5, Inf),
-      labels = c("4th & 1-2", "4th & 3-5", "4th & 6+")
+      breaks = c(0, 3, Inf),
+      labels = c("4th & 1-3", "4th & 4+")
     )
   ) |>
   filter(!is.na(decision), !is.na(predicted))

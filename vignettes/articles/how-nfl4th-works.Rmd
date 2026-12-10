@@ -199,7 +199,11 @@ ggplot(calib, aes(x = distance)) +
     title = "Predicted 4th down conversion tracks the actual rate at every distance",
     x = "Yards to go",
     y = "Conversion rate",
-    caption = "4th down attempts 2015–2026. Late and desperate: last 10 minutes of the 4th quarter or overtime while trailing, or WP below 15%."
+    caption = paste(
+      "4th down attempts 2015–2026.",
+      "Late and desperate: last 10 minutes of the 4th quarter or overtime while trailing, or WP below 15%.",
+      sep = "\n"
+    )
   ) +
   theme_article
 ```
@@ -326,7 +330,7 @@ Here's what each piece pays attention to:
 | Indoors or Outdoors | — | — | Yes | — |
 | Era | — | 4th Downs: 2001–2019, 2020 On | 2014–2022, 2023 On | Last 8 Seasons Only |
 
-**Does it add up?** Each piece was checked on its own above. Here's a check of the whole calculation: for every 4th down where a team went for it or kicked, the win probability nfl4th gives the choice the team made (going for it, or the punt or field goal it chose), against how often it went on to win the game, one chart for going for it and one for kicking. Fake punts and field goals are left out, as they are when the go for it model is built: a team calls a fake when it sees a look it expects to work, and nfl4th can't recommend one. The predictions are out of sample: each season from 2014 to 2026 is valued by win probability and go for it models rebuilt without that season, so they never saw the games they're predicting. The punt and field goal models stay as they are, since they learn from where the kick ends up, not from who won.
+**Does it add up?** Each piece was checked on its own above. Here's a check of the whole calculation: for every 4th down where a team went for it or kicked, the win probability nfl4th gives the choice the team made (going for it, or the punt or field goal it chose), against how often it went on to win the game: going for it in the top row, kicking in the bottom row. Fake punts and field goals are left out, as they are when the go for it model is built: a team calls a fake when it sees a look it expects to work, and nfl4th can't recommend one. The predictions are out of sample: each season from 2014 to 2026 is valued by win probability and go for it models rebuilt without that season, so they never saw the games they're predicting. The punt and field goal models stay as they are, since they learn from where the kick ends up, not from who won.
 
 ```{r decision-calibration}
 # 4th downs 2014-2026 where the offense went for it or kicked, each season
@@ -335,10 +339,14 @@ Here's what each piece pays attention to:
 cal <- read.csv("decision_calibration.csv")
 cal$distance <- factor(
   sub("-", "–", cal$distance),
-  levels = c("4th & 1–2", "4th & 3–5", "4th & 6+")
+  levels = c("4th & 1–3", "4th & 4+")
 )
 
-plot_decision_calibration <- function(d, color, title) {
+# one dot size scale for both rows, so a dot means the same number of plays
+# in each; the smallest bins get a minimum size so they stay visible
+size_limits <- c(0, max(cal$plays))
+
+plot_decision_calibration <- function(d, color, title, annotate = FALSE) {
   lab <- do.call(rbind, lapply(split(d, d$distance), function(p) {
     data.frame(
       distance = p$distance[1],
@@ -364,58 +372,66 @@ plot_decision_calibration <- function(d, color, title) {
       method = "loess", formula = y ~ x, se = FALSE, color = color, linewidth = 0.9
     ) +
     geom_point(aes(size = plays), color = color, alpha = 0.75) +
-    geom_text(
-      data = ann, aes(x, y, label = label),
-      size = 3.2, color = "#52514e", inherit.aes = FALSE
-    ) +
+    (if (annotate) {
+      geom_text(
+        data = ann, aes(x, y, label = label),
+        size = 3.2, color = "#52514e", inherit.aes = FALSE
+      )
+    }) +
     geom_text(
       data = lab, aes(x = 98, y = 3, label = label),
       hjust = 1, vjust = 0, size = 3.1, lineheight = 0.95, color = "#52514e", inherit.aes = FALSE
     ) +
     facet_wrap(~distance, nrow = 1) +
-    coord_equal() +
+    # no coord_equal(): a fixed aspect ratio stops patchwork from sharing the
+    # axis titles, so the figure's height keeps the panels about square
     scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 25), labels = function(x) paste0(x, "%")) +
     scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 25), labels = function(x) paste0(x, "%")) +
-    scale_size_area(max_size = 5, labels = scales::comma) +
+    scale_size(
+      range = c(1, 6), limits = size_limits,
+      breaks = c(100, 500, 1000, 2000), labels = scales::comma
+    ) +
+    guides(size = guide_legend(override.aes = list(color = "#52514e"))) +
     labs(
       title = title,
       x = "Predicted win probability",
       y = "How often teams won",
-      size = "Plays",
-      caption = paste(
-        "4th downs 2014–2026 (no fake punts or field goals), each season valued by models built without it.",
-        "Dots are 5-point bins of predicted WP; the line is a loess fit weighted by plays.",
-        sep = "\n"
-      )
+      size = "Plays"
     ) +
     theme_article +
     theme(
       legend.title = element_text(),
       panel.spacing = unit(1.5, "lines"),
+      plot.title.position = "panel",
       strip.text = element_text(face = "bold", size = 12)
     )
 }
 ```
 
-```{r fig-calibration-go, fig.height = 4.6, fig.alt = "Teams that went for it on 4th down: predicted win probability against how often they won, by yards to go, 2014-2026, out of sample"}
-plot_decision_calibration(
-  cal[cal$decision == "Went for it", ],
-  col_1,
-  "Teams that went for it: predicted win probability vs. how often they won"
-)
+```{r fig-calibration, fig.width = 7, fig.height = 9.2, fig.alt = "Predicted win probability against how often teams won, for teams that went for it (top) and teams that punted or kicked a field goal (bottom), on 4th & 1-3 and on 4th & 4 or longer, 2014-2026, out of sample"}
+patchwork::wrap_plots(
+  plot_decision_calibration(
+    cal[cal$decision == "Went for it", ], col_1, "Teams that went for it",
+    annotate = TRUE
+  ),
+  plot_decision_calibration(cal[cal$decision == "Kicked", ], col_2, "Teams that kicked"),
+  ncol = 1
+) +
+  patchwork::plot_layout(guides = "collect", axis_titles = "collect") +
+  patchwork::plot_annotation(
+    caption = paste(
+      "4th downs 2014–2026, without fake punts or field goals.",
+      "Each season is valued by models built without it.",
+      "Dots are 5-point bins of predicted WP; the line is a loess fit weighted by plays.",
+      sep = "\n"
+    ),
+    theme = theme_article + theme(legend.position = "bottom")
+  )
 ```
 
-```{r fig-calibration-kick, fig.height = 4.6, fig.alt = "Teams that punted or kicked a field goal on 4th down: predicted win probability of that kick against how often they won, by yards to go, 2014-2026, out of sample"}
-plot_decision_calibration(
-  cal[cal$decision == "Kicked", ],
-  col_2,
-  "Teams that kicked: predicted win probability vs. how often they won"
-)
-```
+At every distance, teams won about as often as the model said they would, within a point on average. Teams that went for it on 4th & 1–3 were given a 43.2% chance on average and won 42.7% of the time; teams that kicked on 4th & 4 or longer were given 49.1% and won 48.6%. Leaving a season out barely changes the predictions: a play's go boost moves by 0.2 points on average, so the models aren't simply remembering the games they were built on.
 
-At every distance, teams won about as often as the model said they would, within a point on average. Teams that went for it on 4th & 1–2 were given a 44.9% chance on average and won 44.3% of the time; teams that kicked on 4th & 6 or longer were given 48.3% and won 47.8%. Leaving a season out barely changes the predictions: a play's go boost moves by 0.2 points on average, so the models aren't simply remembering the games they were built on.
-
-The one spot that stands out is going for it on 4th & 6 or longer when the game isn't on the line. It's rare: 92 attempts since 2014 had a predicted win probability between 40% and 80%, and teams won 71% of those games against 58% predicted, a gap of more than 2.5 standard errors. These are attempts teams chose to make, mostly in the 1st half, and a team that goes for it on 4th and long in an ordinary spot may know something the model doesn't. The model describes the average team in that situation, not the ones that picked it.
+Going for it on 4th & 4 or longer is the noisiest panel, because few of those attempts come with the game still in reach: 586 since 2014 had a predicted win probability between 20% and 80%. The one spot that stands out is 4th & 6 or longer when the game isn't on the line: 92 attempts had a predicted win probability between 40% and 80%, and teams won 71% of those games against 58% predicted, a gap of more than 2.5 standard errors (on 4th & 4–5 in the same range, teams won 59% of 172 games against 59% predicted). Those 92 are attempts teams chose to make, mostly in the 1st half, and a team that goes for it on 4th and long in an ordinary spot may know something the model doesn't. The model describes the average team in that situation, not the ones that picked it.
 
 ## How sure is the model? The bootstrap
 
