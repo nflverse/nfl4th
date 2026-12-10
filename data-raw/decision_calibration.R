@@ -13,7 +13,8 @@
 #
 # Writes data-raw/calibration/season_<s>.rds as it goes (rerunning skips the
 # seasons already there, and skips loading the training data if every season
-# is there), then vignettes/articles/decision_calibration.csv.
+# is there), then vignettes/articles/decision_calibration.csv (the bins) and
+# decision_calibration_line.csv (each panel's line and its band).
 # Needs the nflfastR that repairs the broken games (see
 # data-raw/repair_games.R). Run from the package root; about a minute per
 # season.
@@ -144,6 +145,57 @@ calibration <- plays |>
 write.csv(
   calibration,
   "vignettes/articles/decision_calibration.csv",
+  row.names = FALSE
+)
+
+# The line in each panel and its band: a loess fit to the bins weighted by
+# plays (what geom_smooth() draws), and the 2.5th and 97.5th percentiles of
+# that line refit on whole games resampled with replacement, so that plays
+# from the same game, which share its result, move together
+calibration_bins <- function(d) {
+  d |>
+    mutate(bin = round(predicted / 0.05) * 0.05) |>
+    summarize(
+      plays = n(),
+      predicted = mean(predicted),
+      actual = mean(won),
+      .by = bin
+    )
+}
+calibration_line <- function(bins, x) {
+  fit <- suppressWarnings(
+    stats::loess(actual ~ predicted, data = bins, weights = plays)
+  )
+  suppressWarnings(stats::predict(fit, data.frame(predicted = x)))
+}
+clamp <- function(p) round(pmin(pmax(p, 0), 1), 4)
+set.seed(2014)
+n_boot <- 400
+line <- split(plays, list(plays$decision, plays$distance), drop = TRUE) |>
+  lapply(function(d) {
+    bins <- calibration_bins(d)
+    # from the lowest bin to the highest, as geom_smooth() draws it
+    x <- seq(min(bins$predicted), max(bins$predicted), length.out = 80)
+    games <- split(seq_len(nrow(d)), d$game_id)
+    boot <- replicate(n_boot, {
+      i <- unlist(games[sample(length(games), replace = TRUE)])
+      calibration_line(calibration_bins(d[i, , drop = FALSE]), x)
+    })
+    data.frame(
+      decision = d$decision[1],
+      distance = d$distance[1],
+      predicted = round(x, 4),
+      fit = clamp(calibration_line(bins, x)),
+      lo = clamp(apply(boot, 1, quantile, 0.025, na.rm = TRUE)),
+      hi = clamp(apply(boot, 1, quantile, 0.975, na.rm = TRUE))
+    )
+  }) |>
+  bind_rows() |>
+  arrange(desc(decision), distance, predicted)
+
+write.csv(
+  line,
+  "vignettes/articles/decision_calibration_line.csv",
   row.names = FALSE
 )
 
