@@ -630,7 +630,7 @@ divs <- teamcolors::teamcolors |>
     TRUE ~ name
   ))
 
-nfl_logos_df <- nflfastR::teams_colors_logos |>
+nfl_logos_df <- nflreadr::load_teams() |>
   filter(!(team_abbr %in% c("LAR", "SD", "OAK"))) |>
   left_join(divs, by = c("team_name" = "name"))
 
@@ -707,7 +707,7 @@ current <- pbp |>
   group_by(posteam) |>
   summarize(go = mean(go), n = n()) |>
   ungroup() |>
-  left_join(nflfastR::teams_colors_logos, by=c('posteam' = 'team_abbr')) |>
+  left_join(nflreadr::load_teams(), by=c('posteam' = 'team_abbr')) |>
   arrange(-go) |>
   mutate(rank = 1:n()) |>
   arrange(posteam)
@@ -756,7 +756,7 @@ current <- pbp |>
     go = go/games
     ) |>
   ungroup() |>
-  left_join(nflfastR::teams_colors_logos, by=c('posteam' = 'team_abbr')) |>
+  left_join(nflreadr::load_teams(), by=c('posteam' = 'team_abbr')) |>
   arrange(-go) |>
   mutate(rank = 1:n()) |>
   arrange(posteam)
@@ -798,7 +798,7 @@ make_timeline <- function(team) {
     group_by(posteam, season) |>
     summarize(go = mean(go), n = n()) |>
     ungroup() |>
-    left_join(nflfastR::teams_colors_logos, by=c('posteam' = 'team_abbr')) |>
+    left_join(nflreadr::load_teams(), by=c('posteam' = 'team_abbr')) |>
     arrange(-go) |>
     mutate(rank = 1:n()) |>
     arrange(posteam, season)
@@ -808,9 +808,9 @@ make_timeline <- function(team) {
     summarize(league_go = mean(go)) |>
     ungroup()
   
-  prim <- nflfastR::teams_colors_logos |> filter(team_abbr == team) |> pull(team_color)
-  sec <- nflfastR::teams_colors_logos |> filter(team_abbr == team) |> pull(team_color2)
-  name <- nflfastR::teams_colors_logos |> filter(team_abbr == team) |> pull(team_nick)
+  prim <- nflreadr::load_teams() |> filter(team_abbr == team) |> pull(team_color)
+  sec <- nflreadr::load_teams() |> filter(team_abbr == team) |> pull(team_color2)
+  name <- nflreadr::load_teams() |> filter(team_abbr == team) |> pull(team_nick)
   
   chart <- current |>
     filter(posteam==team)
@@ -879,7 +879,7 @@ current <- pbp |>
     week = dplyr::first(week)
     ) |>
   ungroup() |>
-  left_join(nflfastR::teams_colors_logos, by=c('posteam' = 'team_abbr')) |>
+  left_join(nflreadr::load_teams(), by=c('posteam' = 'team_abbr')) |>
   arrange(-go) |>
   mutate(rank = 1:n()) |>
   arrange(rank) |>
