@@ -1,4 +1,4 @@
-# nfl4th (development version)
+# nfl4th 1.1.0
 
 * New article, [How nfl4th makes 4th down recommendations](https://www.nfl4th.com/articles/articles/how-nfl4th-works.html), written for a general audience: how the win probability, go for it, field goal and punt models work, how a recommendation is put together, and how the bootstrap measures how sure a call is. It replaces the 2020 article in The Athletic as the description of the models. The [getting started article](https://www.nfl4th.com/articles/articles/nfl4th.html) now shows how to use the bootstrap output. ([#64](https://github.com/nflverse/nfl4th/pull/64))
 * The article now checks the whole calculation out of sample: for every 4th down since 2014 where the offense went for it (fake punts and field goals left out) or kicked, the win probability of the choice it made against how often it won, by yards to go. Each season is valued by win probability and go for it models refit without it (`data-raw/decision_calibration.R`). Teams won within a point of the predicted rate, on average, for going for it and for kicking at every distance. (#66)
