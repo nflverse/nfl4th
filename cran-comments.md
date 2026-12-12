@@ -1,3 +1,7 @@
+## Resubmission
+
+This is a resubmission. In the donttest check, running the tests had CPU time 3.2 times elapsed time. The models predict with 'xgboost', which used all cores. The tests now limit 'xgboost' to two threads, as they already did for 'data.table'.
+
 ## Release summary
 
 This is a major release that

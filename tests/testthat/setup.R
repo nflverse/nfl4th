@@ -1,4 +1,5 @@
-## Limit datatable to two CPU cores for test purposes
+## Limit data.table and xgboost to two CPU cores for test purposes. CRAN
+## flags tests whose CPU time is more than 2.5 times their elapsed time.
 # https://github.com/Rdatatable/data.table/issues/5658
 
 current_threads <- data.table::getDTthreads()
@@ -7,6 +8,10 @@ withr::defer(
   data.table::setDTthreads(current_threads),
   testthat::teardown_env()
 )
+
+# The models predict with xgboost, which uses all cores by default. The global
+# setting can't be reset to all cores, so it stays at 2 for this R process.
+xgboost::xgb.set.config(nthread = 2)
 
 play <-
   tibble::tibble(
