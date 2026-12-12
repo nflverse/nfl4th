@@ -29,6 +29,8 @@
 * From 2024 on, kickoffs after scores and to start the second half put the receiving team at its own 30 instead of its own 25, to match the new kickoff rules. (#61)
 * Fix the punt model's return touchdown and blocked punt rates, which were swapped. (#60)
 
+Thank you to &#x0040;BlaineCowen, &#x0040;guga31bb, &#x0040;mrcaseb, and &#x0040;RAMitchell for their questions, feedback, and contributions towards this release.
+
 # nfl4th 1.0.7
 
 * Further improvements to internal cache handling by CRAN request. (#56)
