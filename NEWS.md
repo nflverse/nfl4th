@@ -1,4 +1,4 @@
-# nfl4th 1.1.0
+# nfl4th 2.0.0
 
 This release rebuilds the win probability, go for it, punt and field goal models, handles overtime decisions, and can show how sure a recommendation is with a bootstrap of the models. nfl4th recommends going for it more often than before, no longer depends on nflfastR, and is about four times as fast.
 

@@ -1,6 +1,6 @@
 ## Release summary
 
-This is a minor release that
+This is a major release that
 
 * rebuilds the win probability, go for it, punt and field goal models, which now ship with the package,
 * adds overtime decisions and a bootstrap measure of how sure a recommendation is, and
