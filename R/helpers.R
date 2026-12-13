@@ -544,13 +544,52 @@ add_probs <- function(df) {
   df
 }
 
-# additional release issue bullets for usethis::use_release_issue()
+# Additional release issue bullets for usethis::use_release_issue(). Not
+# called inside the package. my_rhub_check() and nflverse_thanks() are only
+# used from there.
+# jarl-ignore unused_function: called by usethis::use_release_issue()
 release_bullets <- function() {
   c(
     '`devtools::check_mac_release()`',
-    '`nflreadr:::my_rhub_check()`',
+    '`nfl4th:::my_rhub_check()`',
     '`pkgdown::check_pkgdown()`',
-    '`nflreadr:::nflverse_thanks()`',
+    '`nfl4th:::nflverse_thanks()`',
     NULL
+  )
+}
+
+my_rhub_check <- function() {
+  cli::cli_rule("Please run the following code")
+  cli::cli_code(
+    lines = c(
+      "plts <- rhub::rhub_platforms()",
+      "# rhub_platforms() still lists deprecated containers, which fail for",
+      "# unrelated reasons. Keep only those still in r-hub/containers.",
+      "containers <- jsonlite::fromJSON(",
+      "  'https://api.github.com/repos/r-hub/containers/contents/containers'",
+      ")$name",
+      "plts <- plts$name[plts$type == 'os' | plts$name %in% containers]",
+      "# nosuggests: tests need suggested packages; macos: the Intel runner",
+      "# hangs in setup-r; rchk, valgrind: nfl4th has no compiled code",
+      "plts <- setdiff(plts, c('nosuggests', 'macos', 'rchk', 'valgrind'))",
+      "rhub::rhub_check(platforms = plts)"
+    )
+  )
+  cli::cli_rule()
+}
+
+nflverse_thanks <- function() {
+  cli::cli_text("Run the following code and copy/paste its output to NEWS.md")
+
+  cli::cli_code(
+    '
+    contributors <- usethis::use_tidy_thanks()
+    paste(
+      "Thank you to",
+      glue::glue_collapse(
+        paste0("&#x0040;", contributors), sep = ", ", last = ", and "
+      ),
+      "for their questions, feedback, and contributions towards this release."
+    )'
   )
 }
