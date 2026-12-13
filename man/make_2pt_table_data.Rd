@@ -16,7 +16,11 @@ A table showing the probabilities associated with each possible choice.
 Get a table with the probabilities associated with a 2-pt decision.
 }
 \examples{
-\dontshow{if (identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
+\dontshow{
+# limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
+old_dt_threads <- data.table::setDTthreads(2)
+xgboost::xgb.set.config(nthread = 2)
+}
 \donttest{
 play <-
   tibble::tibble(
@@ -41,5 +45,7 @@ probs <- nfl4th::add_2pt_probs(play)
 nfl4th::make_2pt_table_data(probs)
 })
 }
-\dontshow{\}) # examplesIf}
+\dontshow{
+data.table::setDTthreads(old_dt_threads)
+}
 }
