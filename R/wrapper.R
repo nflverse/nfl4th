@@ -58,7 +58,7 @@
 #' \item{go_wp_boot, fg_wp_boot, punt_wp_boot, first_down_prob_boot, wp_fail_boot, wp_succeed_boot, fg_make_prob_boot, miss_fg_wp_boot, make_fg_wp_boot}{Each of those columns in each draw, likewise. Within a draw they fit together: go_wp is first_down_prob x wp_succeed + (1 - first_down_prob) x wp_fail, and fg_wp likewise. fg_make_prob is the same in every draw (the field goal table isn't resampled).}
 #' }
 #' @export
-#' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' @examples
 #' \dontshow{
 #' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
 #' old_dt_threads <- data.table::setDTthreads(2)
@@ -164,7 +164,7 @@ add_4th_probs <- function(df, bootstrap = FALSE) {
 #' `boot_go_pct`, `go_boost_lo` and `go_boost_hi` (see `add_4th_probs()`).
 #' For each draw's numbers, use `add_4th_probs(bootstrap = TRUE)`.
 #' @export
-#' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' @examples
 #' \dontshow{
 #' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
 #' old_dt_threads <- data.table::setDTthreads(2)
@@ -270,7 +270,7 @@ load_4th_pbp <- function(seasons, fast = FALSE) {
 #' \item{wp_go2}{Win probability associated with going for 2.}
 #' }
 #' @export
-#' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' @examples
 #' \dontshow{
 #' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
 #' old_dt_threads <- data.table::setDTthreads(2)

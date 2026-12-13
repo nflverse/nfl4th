@@ -25,7 +25,6 @@ For each draw's numbers, use \code{add_4th_probs(bootstrap = TRUE)}.
 Load calculated 4th down probabilities from \code{nflfastR} data.
 }
 \examples{
-\dontshow{if (identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 \dontshow{
 # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
 old_dt_threads <- data.table::setDTthreads(2)
@@ -44,5 +43,4 @@ future::plan("sequential")
 \dontshow{
 data.table::setDTthreads(old_dt_threads)
 }
-\dontshow{\}) # examplesIf}
 }

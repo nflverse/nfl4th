@@ -5,7 +5,7 @@
 #' @param probs A data frame consisting of one play that has had `add_4th_probs()` already run on it.
 #' @return A table showing the probabilities associated with each possible choice.
 #' @export
-#' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' @examples
 #' \dontshow{
 #' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
 #' old_dt_threads <- data.table::setDTthreads(2)
@@ -74,7 +74,7 @@ make_table_data <- function(probs) {
 #' @param probs A data frame consisting of one play that has had `add_2pt_probs()` already run on it.
 #' @return A table showing the probabilities associated with each possible choice.
 #' @export
-#' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' @examples
 #' \dontshow{
 #' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
 #' old_dt_threads <- data.table::setDTthreads(2)

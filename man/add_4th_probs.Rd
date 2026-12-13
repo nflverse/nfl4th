@@ -66,7 +66,6 @@ fit on (sampling uncertainty, not every source of model error). The punt and
 field goal models are the same in every draw.
 }
 \examples{
-\dontshow{if (identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 \dontshow{
 # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
 old_dt_threads <- data.table::setDTthreads(2)
@@ -102,5 +101,4 @@ tibble::glimpse(probs)
 \dontshow{
 data.table::setDTthreads(old_dt_threads)
 }
-\dontshow{\}) # examplesIf}
 }

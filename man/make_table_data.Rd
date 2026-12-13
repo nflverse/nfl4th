@@ -16,7 +16,6 @@ A table showing the probabilities associated with each possible choice.
 Get a table with the probabilities on 4th down.
 }
 \examples{
-\dontshow{if (identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
 \dontshow{
 # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
 old_dt_threads <- data.table::setDTthreads(2)
@@ -51,5 +50,4 @@ nfl4th::make_table_data(probs)
 \dontshow{
 data.table::setDTthreads(old_dt_threads)
 }
-\dontshow{\}) # examplesIf}
 }
