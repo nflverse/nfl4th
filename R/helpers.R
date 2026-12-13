@@ -545,13 +545,14 @@ add_probs <- function(df) {
 }
 
 # Additional release issue bullets for usethis::use_release_issue(). Not
-# called inside the package. my_rhub_check() and nflverse_thanks() are only
-# used from there.
+# called inside the package. my_rhub_check(), my_cpu_time_check() and
+# nflverse_thanks() are only used from there.
 # jarl-ignore unused_function: called by usethis::use_release_issue()
 release_bullets <- function() {
   c(
     '`devtools::check_mac_release()`',
     '`nfl4th:::my_rhub_check()`',
+    '`nfl4th:::my_cpu_time_check()`',
     '`pkgdown::check_pkgdown()`',
     '`nfl4th:::nflverse_thanks()`',
     NULL
@@ -573,6 +574,35 @@ my_rhub_check <- function() {
       "# hangs in setup-r; rchk, valgrind: nfl4th has no compiled code",
       "plts <- setdiff(plts, c('nosuggests', 'macos', 'rchk', 'valgrind'))",
       "rhub::rhub_check(platforms = plts)"
+    )
+  )
+  cli::cli_rule()
+}
+
+# CRAN notes tests and examples whose CPU time is more than 2.5 times their
+# elapsed time. R-hub's runners have too few cores to show it, so this prints
+# a local check that makes idle OpenMP threads spin like on CRAN's many-core
+# machines. data.table and xgboost must be limited to 2 threads in
+# tests/testthat/setup.R and in a \dontshow{} block of long examples.
+my_cpu_time_check <- function() {
+  cli::cli_rule("Please run the following code")
+  cli::cli_code(
+    lines = c(
+      "# xgboost must use OpenMP: the CRAN binary for macOS doesn't. On a Mac:",
+      "# brew install libomp, then install.packages('xgboost', type = 'source')",
+      "pkg <- devtools::build(path = tempdir(), vignettes = FALSE, manual = FALSE)",
+      "rcmdcheck::rcmdcheck(",
+      "  pkg,",
+      "  args = c('--as-cran', '--run-donttest', '--no-manual'),",
+      "  env = c(",
+      "    NOT_CRAN = 'false',",
+      "    OMP_WAIT_POLICY = 'active',",
+      "    KMP_BLOCKTIME = 'infinite',",
+      "    `_R_CHECK_TEST_TIMING_CPU_TO_ELAPSED_THRESHOLD_` = '2.5',",
+      "    `_R_CHECK_EXAMPLE_TIMING_CPU_TO_ELAPSED_THRESHOLD_` = '2.5'",
+      "  )",
+      ")",
+      "# Must show no 'CPU time ... times elapsed time' for tests or examples"
     )
   )
   cli::cli_rule()

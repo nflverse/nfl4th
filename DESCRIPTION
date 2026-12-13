@@ -24,7 +24,7 @@ Imports:
     parallel,
     tibble,
     vctrs (>= 0.7.0),
-    xgboost
+    xgboost (>= 3.0.0)
 Suggests: 
     dplyr (>= 1.2.0),
     future,
