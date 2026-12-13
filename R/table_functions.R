@@ -6,6 +6,11 @@
 #' @return A table showing the probabilities associated with each possible choice.
 #' @export
 #' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' \dontshow{
+#' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
+#' old_dt_threads <- data.table::setDTthreads(2)
+#' xgboost::xgb.set.config(nthread = 2)
+#' }
 #' \donttest{
 #' play <-
 #'   tibble::tibble(
@@ -32,6 +37,9 @@
 #' nfl4th::make_table_data(probs)
 #' })
 #'}
+#' \dontshow{
+#' data.table::setDTthreads(old_dt_threads)
+#' }
 make_table_data <- function(probs) {
   choice_table(list(
     choice_rows(
@@ -67,6 +75,11 @@ make_table_data <- function(probs) {
 #' @return A table showing the probabilities associated with each possible choice.
 #' @export
 #' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' \dontshow{
+#' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
+#' old_dt_threads <- data.table::setDTthreads(2)
+#' xgboost::xgb.set.config(nthread = 2)
+#' }
 #' \donttest{
 #' play <-
 #'   tibble::tibble(
@@ -90,6 +103,9 @@ make_table_data <- function(probs) {
 #' probs <- nfl4th::add_2pt_probs(play)
 #' nfl4th::make_2pt_table_data(probs)
 #' })
+#' }
+#' \dontshow{
+#' data.table::setDTthreads(old_dt_threads)
 #' }
 make_2pt_table_data <- function(probs) {
   choice_table(list(

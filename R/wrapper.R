@@ -59,6 +59,11 @@
 #' }
 #' @export
 #' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' \dontshow{
+#' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
+#' old_dt_threads <- data.table::setDTthreads(2)
+#' xgboost::xgb.set.config(nthread = 2)
+#' }
 #' \donttest{
 #' play <-
 #'   tibble::tibble(
@@ -85,6 +90,9 @@
 #'
 #' tibble::glimpse(probs)
 #' })
+#' }
+#' \dontshow{
+#' data.table::setDTthreads(old_dt_threads)
 #' }
 add_4th_probs <- function(df, bootstrap = FALSE) {
   original_df <- df_assign(df, list(index = seq_len(nrow(df))))
@@ -157,6 +165,11 @@ add_4th_probs <- function(df, bootstrap = FALSE) {
 #' For each draw's numbers, use `add_4th_probs(bootstrap = TRUE)`.
 #' @export
 #' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' \dontshow{
+#' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
+#' old_dt_threads <- data.table::setDTthreads(2)
+#' xgboost::xgb.set.config(nthread = 2)
+#' }
 #' \donttest{
 #' try({# Wrap in try to avoid CRAN test problems
 #' probs <- load_4th_pbp(2019:2020)
@@ -166,6 +179,9 @@ add_4th_probs <- function(df, bootstrap = FALSE) {
 #' # Close open connections for R CMD Check
 #' future::plan("sequential")
 #' }
+#' }
+#' \dontshow{
+#' data.table::setDTthreads(old_dt_threads)
 #' }
 load_4th_pbp <- function(seasons, fast = FALSE) {
   if (min(seasons) < 2014) {
@@ -255,6 +271,11 @@ load_4th_pbp <- function(seasons, fast = FALSE) {
 #' }
 #' @export
 #' @examplesIf identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")
+#' \dontshow{
+#' # limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
+#' old_dt_threads <- data.table::setDTthreads(2)
+#' xgboost::xgb.set.config(nthread = 2)
+#' }
 #' \donttest{
 #' play <-
 #'   tibble::tibble(
@@ -279,6 +300,9 @@ load_4th_pbp <- function(seasons, fast = FALSE) {
 #'
 #' tibble::glimpse(probs)
 #' })
+#' }
+#' \dontshow{
+#' data.table::setDTthreads(old_dt_threads)
 #' }
 add_2pt_probs <- function(df) {
   original_df <- df_assign(df, list(index = seq_len(nrow(df))))

@@ -26,6 +26,11 @@ Load calculated 4th down probabilities from \code{nflfastR} data.
 }
 \examples{
 \dontshow{if (identical(data.table::getDTthreads(FALSE), 2L) || identical(Sys.getenv("IN_PKGDOWN"), "true")) withAutoprint(\{ # examplesIf}
+\dontshow{
+# limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
+old_dt_threads <- data.table::setDTthreads(2)
+xgboost::xgb.set.config(nthread = 2)
+}
 \donttest{
 try({# Wrap in try to avoid CRAN test problems
 probs <- load_4th_pbp(2019:2020)
@@ -35,6 +40,9 @@ tibble::glimpse(probs)
 # Close open connections for R CMD Check
 future::plan("sequential")
 }
+}
+\dontshow{
+data.table::setDTthreads(old_dt_threads)
 }
 \dontshow{\}) # examplesIf}
 }

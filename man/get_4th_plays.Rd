@@ -30,11 +30,19 @@ must be present:
 }
 }
 \examples{
+\dontshow{
+# limit threads in R CMD check (CRAN notes CPU time > 2.5 x elapsed)
+old_dt_threads <- data.table::setDTthreads(2)
+xgboost::xgb.set.config(nthread = 2)
+}
 \donttest{
 try({# to avoid cran issues
 plays <- nfl4th::get_4th_plays('2020_20_TB_GB')
 
 tibble::glimpse(plays)
 })
+}
+\dontshow{
+data.table::setDTthreads(old_dt_threads)
 }
 }
