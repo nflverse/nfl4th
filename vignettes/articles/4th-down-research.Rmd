@@ -79,7 +79,7 @@ Let's make a plot that shows that teams' likelihood of going for it in 2020 vers
 
 ```{r league, message = FALSE, results = 'hide', fig.keep = 'all'}
 pbp |>
-  dplyr::filter(season == 2020) |>
+  dplyr::filter(season == 2020, !is.na(go_boost), !is.na(go)) |>
   dplyr::mutate(go_boost = DescTools::RoundTo(go_boost, 0.5)) |>
   dplyr::group_by(go_boost) |>
   dplyr::summarize(go = mean(go)) |>
@@ -94,7 +94,7 @@ pbp |>
   ggplot(aes(go_boost, go, color = as.factor(should_go))) + 
   geom_point(size = 5, color = "black", alpha = .5) +
   geom_vline(xintercept = 0) +
-  geom_smooth(method = "lm", show.legend = F, se = F, size = 3)+
+  geom_smooth(method = "lm", show.legend = F, se = F, linewidth = 3)+
   theme_ben +
   labs(x = "Gain in win probability by going for it (nfl4th)",
        y = "Go-for-it percentage",
