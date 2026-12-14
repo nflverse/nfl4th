@@ -245,6 +245,175 @@ pbp |>
 
 For the remainder of this page, the code that generates the tables and figures won't be shown in order to make it more readable, but [all of the code can be viewed here](https://github.com/nflverse/nfl4th/blob/master/vignettes/articles/4th-down-research.Rmd).
 
+# How often teams take `nfl4th`'s advice
+
+These maps cover the regular-season 4th downs of 2025 and 2026 by yards to go and field position. The first shows what `nfl4th` recommends, the second what teams chose, and the third how often the two agree. Toss-ups, where the top choice is less than 1 point of win probability ahead of the next one, are left out.
+
+```{r follow-map, echo = FALSE, message = FALSE, fig.width = 11, fig.height = 6.4}
+follow <- local({
+  colors <- c(Go = "#00b894", FG = "#f47230", Punt = "#257de0")
+  no_col <- "#ec4647" # teams rarely choose what nfl4th recommends
+  mid_col <- "#efefef" # half the time
+  yes_col <- "#6a4ce2" # always
+
+  plays <- nfl4th::load_4th_pbp(2025:2026, fast = TRUE) |>
+    dplyr::filter(
+      season_type == "REG",
+      down == 4,
+      play_type %in% c("run", "pass", "punt", "field_goal")
+    ) |>
+    dplyr::mutate(
+      # a run or a pass from punt formation after a bad snap has go == 0
+      choice = dplyr::case_when(
+        play_type == "punt" ~ "Punt",
+        play_type == "field_goal" ~ "FG",
+        go == 100 ~ "Go"
+      ),
+      # no punt_wp inside about the opponent's 30
+      options = 2 + (!is.na(punt_wp)),
+      top = pmax(go_wp, fg_wp, punt_wp, na.rm = TRUE),
+      low = pmin(go_wp, fg_wp, punt_wp, na.rm = TRUE),
+      second = dplyr::if_else(options == 3, go_wp + fg_wp + punt_wp - top - low, low),
+      best = dplyr::case_when(top == go_wp ~ "Go", top == fg_wp ~ "FG", TRUE ~ "Punt")
+    ) |>
+    # nfl4th has no probabilities for the last 15 seconds of the game
+    dplyr::filter(!is.na(go_wp), !is.na(fg_wp), !is.na(choice), top - second >= 0.01)
+
+  # each point is a Gaussian-weighted count of nearby 4th downs:
+  # sd 1.2 yards to go and 6 yards of field position
+  grid_togo <- seq(1, 15, length.out = 141)
+  grid_yard <- seq(1, 99, length.out = 393)
+  kernel <- function(at, from, sd) outer(at, from, \(a, b) exp(-(a - b)^2 / (2 * sd^2)))
+  w_togo <- kernel(grid_togo, 1:20, 1.2)
+  w_yard <- kernel(grid_yard, 1:99, 6)
+  weighted <- function(keep) {
+    p <- plays[keep & plays$ydstogo <= 20, ]
+    counts <- matrix(tabulate((p$yardline_100 - 1) * 20 + p$ydstogo, nbins = 20 * 99), nrow = 20)
+    as.vector(w_yard %*% t(counts) %*% t(w_togo))
+  }
+  grid <- expand.grid(ydline = grid_yard, togo = grid_togo)
+  n <- weighted(TRUE)
+  # no 4th down has more yards to go than yards to the end zone, or a line to
+  # gain inside its own 11
+  empty <- grid$togo > grid$ydline | grid$togo < grid$ydline - 89 | n < 1e-9
+
+  rgb_of <- function(hex) t(grDevices::col2rgb(hex))
+  toward <- function(from, to, p) from + (to - from) * p
+  # paler where few plays are nearby
+  finish <- function(rgb) {
+    rgb <- toward(255, rgb, pmin(1, n / 4)^0.6)
+    out <- grDevices::rgb(rgb[, 1], rgb[, 2], rgb[, 3], maxColorValue = 255)
+    out[empty] <- NA
+    out
+  }
+  # the most frequent choice, paler as the top two get closer
+  choice_fill <- function(of) {
+    share <- sapply(names(colors), \(o) weighted(of == o)) / n
+    share[empty, ] <- 0
+    top <- max.col(share, ties.method = "first")
+    ranked <- t(apply(share, 1, sort, decreasing = TRUE))
+    finish(toward(255, rgb_of(colors)[top, ], pmin(1, (ranked[, 1] - ranked[, 2]) / 0.5) * 0.85 + 0.15))
+  }
+  agree_fill <- function() {
+    v <- pmax(-1, pmin(1, (weighted(plays$best == plays$choice) / n - 0.5) / 0.5))
+    v[empty] <- 0
+    pos <- v >= 0
+    rgb <- rgb_of(mid_col)[rep(1, length(v)), ]
+    rgb[pos, ] <- toward(rgb[pos, ], rgb_of(yes_col)[rep(1, sum(pos)), ], v[pos])
+    rgb[!pos, ] <- toward(rgb[!pos, ], rgb_of(no_col)[rep(1, sum(!pos)), ], -v[!pos])
+    finish(rgb)
+  }
+
+  yard_label <- function(y) {
+    ifelse(y == 50, "50", ifelse(y < 50, paste("opp", y), paste("own", 100 - y)))
+  }
+  one_map <- function(fill, title, subtitle, key) {
+    ggplot(cbind(grid, fill = fill), aes(togo, ydline)) +
+      geom_raster(aes(fill = fill), na.rm = TRUE) +
+      scale_fill_identity() +
+      geom_hline(
+        yintercept = seq(10, 90, 10),
+        color = "white",
+        linewidth = c(rep(0.35, 4), 0.7, rep(0.35, 4)),
+        alpha = 0.75
+      ) +
+      annotate(
+        "segment",
+        x = c(1, 1), y = c(1, 90), xend = c(15, 10), yend = c(15, 99),
+        linetype = "22", color = "grey60", linewidth = 0.35
+      ) +
+      key +
+      scale_y_reverse(breaks = seq(10, 90, 10), labels = yard_label) +
+      scale_x_continuous(breaks = c(1, 5, 10, 15)) +
+      coord_cartesian(expand = FALSE) +
+      labs(title = title, subtitle = subtitle, x = "Yards to go", y = NULL) +
+      theme_minimal(base_size = 12) +
+      theme(
+        aspect.ratio = 380 / 300,
+        panel.grid = element_blank(),
+        panel.border = element_rect(fill = NA, color = "#c8d5df"),
+        plot.title = element_text(face = "bold", size = 13),
+        plot.subtitle = element_text(color = "#52514e", size = 10.5),
+        axis.text = element_text(color = "#52514e"),
+        legend.position = "bottom",
+        legend.justification = "left",
+        legend.title = element_blank()
+      )
+  }
+  choice_key <- list(
+    geom_point(data = data.frame(togo = 1, ydline = 50, option = names(colors)), aes(color = option), alpha = 0),
+    scale_color_manual(values = colors, breaks = names(colors), labels = c("Go for it", "Field goal", "Punt")),
+    guides(color = guide_legend(override.aes = list(alpha = 1, shape = 15, size = 5)))
+  )
+  share_key <- list(
+    geom_point(data = data.frame(togo = 1, ydline = 50, share = c(0, 1)), aes(color = share), alpha = 0),
+    scale_color_gradientn(
+      colors = c(no_col, mid_col, yes_col),
+      limits = c(0, 1),
+      breaks = c(0, 0.5, 1),
+      labels = scales::percent
+    ),
+    guides(color = guide_colorbar(barwidth = unit(9, "lines"), barheight = unit(0.6, "lines")))
+  )
+
+  last_week <- max(plays$week[plays$season == 2026])
+  figure <- one_map(choice_fill(plays$best), "What nfl4th recommends", "The choice with the highest\nwin probability", choice_key) +
+    one_map(choice_fill(plays$choice), "What teams chose", "Their most frequent choice\n", choice_key) +
+    one_map(agree_fill(), "How often they agree", "Share of 4th downs where teams chose\nwhat nfl4th recommends", share_key) +
+    plot_annotation(
+      caption = paste0(
+        "Regular-season 4th downs in 2025 and 2026 (through week ", last_week,
+        "), leaving out toss-ups: the top choice is less than 1 point of win probability ahead.\n",
+        "Each point is a weighted average of nearby 4th downs. Colors are paler where the choices are close or plays are few. ",
+        "No 4th down can be in the blank corners."
+      ),
+      theme = theme(plot.caption = element_text(color = "#52514e", hjust = 0, size = 9.5))
+    )
+
+  said_go <- plays$best == "Go"
+  turned_down <- plays[said_go & plays$choice != "Go", ]
+  pct <- function(x) round(100 * mean(x))
+  list(
+    figure = figure,
+    plays = format(nrow(plays), big.mark = ","),
+    last_week = last_week,
+    agree = pct(plays$best == plays$choice),
+    kick_n = format(sum(!said_go), big.mark = ","),
+    kick = pct(plays$choice[!said_go] != "Go"),
+    go_n = format(sum(said_go), big.mark = ","),
+    go = pct(plays$choice[said_go] == "Go"),
+    punt = pct(turned_down$choice == "Punt"),
+    punt_short = pct(turned_down$ydstogo[turned_down$choice == "Punt"] <= 4 & turned_down$yardline_100[turned_down$choice == "Punt"] > 50),
+    fg_short = pct(turned_down$ydstogo[turned_down$choice == "FG"] <= 4)
+  )
+})
+follow$figure
+```
+
+On `r follow$plays` of these 4th downs, through week `r follow$last_week` of 2026, teams chose what `nfl4th` recommends `r follow$agree`% of the time. Teams take its advice to kick: they punted or kicked a field goal on `r follow$kick`% of the `r follow$kick_n` 4th downs where it recommends one. They went for it on only `r follow$go`% of the `r follow$go_n` where it recommends going for it. Of the go recommendations teams turned down, `r follow$punt`% ended in a punt, `r follow$punt_short`% of those on 4th & 1 to 4 in their own half. The rest were field goals, `r follow$fg_short`% of them on 4th & 1 to 4.
+
+The idea for these maps comes from [ESPN Analytics](https://dev.espnanalytics.com/fourth-down-heatmap).
+
 # Comparison of `nfl4th` and New York Times model recommendations
 
 The recommendations from `nfl4th` are somewhat more aggressive on than New York Times. I think this is mostly because NYT assumed that a successful 4th down conversion would gain exactly the necessary yards to go and nothing more, resulting in an under-estimate of the benefit of going for 4th down. Let's compare the recommendations using the numbers in [this NYT article](https://www.nytimes.com/2014/09/05/upshot/4th-down-when-to-go-for-it-and-why.html).
