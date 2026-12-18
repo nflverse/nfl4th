@@ -17,7 +17,7 @@ authors:
 navbar:
   structure:
     left:  [home, intro, methods, reference, research, news, tutorials]
-    right: [search, lightswitch, discord, twitter, github]
+    right: [search, lightswitch, discord, twitter, github, nflverse]
   components:
     reference:
       text: "Functions"
@@ -36,3 +36,6 @@ navbar:
       icon: "fab fa-discord fa-lg"
       href: https://discord.com/invite/5Er2FBnnQa
       aria-label: Discord
+    nflverse:
+      text: "nflverse"
+      href: https://nflverse.com
