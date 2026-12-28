@@ -20,7 +20,8 @@
 #' first possession of overtime, 2 for the second, 3 for any later possession)
 #' to tell which possession it is. Without it, a tied game is assumed to be in
 #' the first possession and a team that trails in the second. `nflfastR` data
-#' doesn't need it, the possessions are counted from the plays.
+#' doesn't need it. Pass the plays in game order, including earlier downs,
+#' so the model can count overtime possessions before selecting decisions.
 #'
 #' A conversion that doesn't score is valued at the offense's next snap, at the
 #' typical gap after a conversion for the quarter, the time left and the score
@@ -155,9 +156,12 @@ add_4th_probs <- function(df, bootstrap = FALSE) {
 #'
 #' @param seasons Seasons to load. Must be 2014 and later.
 #' @param fast Defaults to FALSE. If TRUE, loads pre-computed decisions from repository
-#' @return `nflfastR` data on 4th downs with the `add_4th_probs()` columns added and also the following:
+#' @return `nflfastR` play-by-play for all downs with the `add_4th_probs()` columns and the following addition.
 #' \describe{
-#' \item{go}{100 if a team went for it on 4th down, 0 otherwise. It's 100 and 0 as a convenience for obtaining percent of times going for it.}
+#' \item{go}{On fourth down, 100 for plays classified as going for it,
+#' 0 for other classified plays and `NA` when the decision is unclear.
+#' Earlier downs can also have `go = 100`. For the fourth-down go rate,
+#' filter to `down == 4` and use `mean(go, na.rm = TRUE)`.}
 #' }
 #' With `fast = TRUE` the pre-computed numbers are `go_boost`, `go_wp`,
 #' `fg_wp` and `punt_wp`, and the bootstrap summaries `boot_pct`,
@@ -257,7 +261,8 @@ load_4th_pbp <- function(seasons, fast = FALSE) {
 #' first possession of overtime, 2 for the second, 3 for any later possession)
 #' to tell which possession it is. Without it, a tied game is assumed to be in
 #' the first possession and a team that trails in the second. `nflfastR` data
-#' doesn't need it, the possessions are counted from the plays.
+#' doesn't need it. Pass the plays in game order, including earlier downs,
+#' so the model can count overtime possessions before selecting decisions.
 #' @return The original data frame plus the following columns:
 #' \describe{
 #'  first_down_prob, wp_fail, wp_succeed, go_wp, fg_make_prob, miss_fg_wp, make_fg_wp, fg_wp, punt_wp
