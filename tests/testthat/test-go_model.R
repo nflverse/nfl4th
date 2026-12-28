@@ -172,3 +172,15 @@ test_that("a failed attempt can be returned for a touchdown", {
     def_td_prob[dim(def_td_prob)[1], 60, 2]
   )
 })
+
+test_that("a touchdown as the first half ends includes the better try", {
+  x <- ot_play(yardline_100 = 1, ydstogo = 1, quarter_seconds_remaining = 3)
+  x$qtr <- 2
+  x$game_seconds_remaining <- 1803
+  td <- x
+  td$score_differential <- 6
+  td$half_seconds_remaining <- 0
+  td$game_seconds_remaining <- 1800
+  try_wp <- get_2pt_wp(td)
+  expect_equal(get_go_wp(x)$wp_succeed, max(try_wp$wp_go1, try_wp$wp_go2))
+})

@@ -231,8 +231,6 @@ get_go_wp <- function(pbp) {
 
   # update situation based on play result (every step is row by row)
   p$yardline_100 <- p$yardline_100 - p$gain
-  # for figuring out if it was a td later
-  p$final_yardline <- p$yardline_100
   p$turnover <- if_else(p$gain < p$ydstogo, 1, 0)
   turnover <- p$turnover == 1
   p$down <- rep(1, nrow(p))
@@ -317,17 +315,11 @@ get_go_wp <- function(pbp) {
   td <- which(p$yardline_100 == 0)
   if (length(td) > 0) {
     tds <- get_2pt_wp(p[td, , drop = FALSE])
-    p$wp_td <- tds$wp_td[match(seq_len(nrow(p)), td)]
   }
-
   preds <- decision_state_wp(flip_half(p))
-  # get the TD probs computed separately
-  if (!is.null(preds$wp_td)) {
-    preds$state_wp <- if_else(
-      preds$yardline_100 == 0,
-      preds$wp_td,
-      preds$state_wp
-    )
+  # At halftime flip_half() has already replaced the touchdown spot.
+  if (length(td) > 0) {
+    preds$state_wp[td] <- tds$wp_td
   }
 
   # without a timeout the clock may run out after a conversion; a team with one
