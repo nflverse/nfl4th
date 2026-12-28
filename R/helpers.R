@@ -395,6 +395,16 @@ flip_half <- function(df) {
     TRUE ~ df$posteam
   )
   df$qtr <- if_else(end_of_half, 3L, df$qtr)
+  df$home_timeouts_remaining <- if_else(
+    end_of_half,
+    3,
+    df$home_timeouts_remaining
+  )
+  df$away_timeouts_remaining <- if_else(
+    end_of_half,
+    3,
+    df$away_timeouts_remaining
+  )
   df$down <- if_else(end_of_half, 1, df$down)
   df$ydstogo <- if_else(end_of_half, 10L, df$ydstogo)
   df$yardline_100 <- if_else(

@@ -57,3 +57,13 @@ test_that("the shared helpers", {
   expect_identical(timeouts_home_away(d, c(TRUE, FALSE)), c(3, 1))
   expect_error(get_fd_era(c(2020, NA)), "must not contain missing values")
 })
+
+test_that("both teams get three fresh timeouts at halftime", {
+  x <- ot_play(quarter_seconds_remaining = c(0, 1))
+  x$qtr <- 2
+  x$home_timeouts_remaining <- 0
+  x$away_timeouts_remaining <- 1
+  y <- flip_half(x)
+  expect_equal(y$home_timeouts_remaining, c(3, 0))
+  expect_equal(y$away_timeouts_remaining, c(3, 1))
+})

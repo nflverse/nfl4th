@@ -1,6 +1,7 @@
 # nfl4th (development version)
 
 * nfl4th now requires xgboost >= 3.0.0.
+* `add_4th_probs()` and `add_2pt_probs()` now give both teams three timeouts when a play ends the first half, and `add_4th_probs()` no longer loses the try after a touchdown on that play. (#77)
 
 # nfl4th 2.0.0
 
