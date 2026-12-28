@@ -207,14 +207,15 @@ draws[boot$boot_median_draw, ] |>
   knitr::kable(digits = 3)
 ```
 
-`load_4th_pbp()` doesn't include the bootstrap, so to bootstrap many plays, run `add_4th_probs()` on nflfastR play-by-play. `nfl4th_start_workers()` keeps the draws in worker processes, which roughly halves the time per play:
+For the bootstrap summaries, use `load_4th_pbp(2025, fast = TRUE)`. For all draws, pass the full play-by-play to `add_4th_probs()` with `bootstrap = TRUE`. The example below uses four workers to run the calculations in parallel.
 
 ```{r boot-season, eval = FALSE}
 nfl4th_start_workers(4)
 
 fourth_downs <- nflreadr::load_pbp(2025) |>
-  filter(down == 4) |>
-  nfl4th::add_4th_probs(bootstrap = TRUE)
+  # Keep the earlier downs to count overtime possessions.
+  nfl4th::add_4th_probs(bootstrap = TRUE) |>
+  filter(down == 4)
 
 nfl4th_stop_workers()
 ```

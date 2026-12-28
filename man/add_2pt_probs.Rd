@@ -34,7 +34,8 @@ is then the time left in the overtime period. Add \code{ot_possession} (1 for th
 first possession of overtime, 2 for the second, 3 for any later possession)
 to tell which possession it is. Without it, a tied game is assumed to be in
 the first possession and a team that trails in the second. \code{nflfastR} data
-doesn't need it, the possessions are counted from the plays.
+doesn't need it. Pass the plays in game order, including earlier downs,
+so the model can count overtime possessions before selecting decisions.
 }
 \examples{
 \dontshow{

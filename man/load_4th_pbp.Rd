@@ -12,9 +12,12 @@ load_4th_pbp(seasons, fast = FALSE)
 \item{fast}{Defaults to FALSE. If TRUE, loads pre-computed decisions from repository}
 }
 \value{
-\code{nflfastR} data on 4th downs with the \code{add_4th_probs()} columns added and also the following:
+\code{nflfastR} play-by-play for all downs with the \code{add_4th_probs()} columns and the following addition.
 \describe{
-\item{go}{100 if a team went for it on 4th down, 0 otherwise. It's 100 and 0 as a convenience for obtaining percent of times going for it.}
+\item{go}{On fourth down, 100 for plays classified as going for it,
+0 for other classified plays and \code{NA} when the decision is unclear.
+Earlier downs can also have \code{go = 100}. For the fourth-down go rate,
+filter to \code{down == 4} and use \code{mean(go, na.rm = TRUE)}.}
 }
 With \code{fast = TRUE} the pre-computed numbers are \code{go_boost}, \code{go_wp},
 \code{fg_wp} and \code{punt_wp}, and the bootstrap summaries \code{boot_pct},
